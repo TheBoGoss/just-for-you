@@ -86,6 +86,13 @@ body{margin:0;min-height:100vh;min-height:100svh;min-width:0;background:#351027;
 @media(max-width:385px){.after-letter{margin-top:20px}.flowers{margin-top:14px}}
 @media(prefers-reduced-motion:reduce){.bouquet-art,.bloom>g,.is-open .after-letter{animation:none!important}}
 
+
+/* Colored character art, rendered into a canvas; never a source-code panel. */
+.ascii-stage{display:none;position:relative;width:min(100%,327px);aspect-ratio:1.04;margin:0 auto;border-radius:12px;overflow:hidden;background:radial-gradient(ellipse at 50% 42%,#321b31,#180c1c 63%,#120913);box-shadow:0 10px 24px #63314b31,inset 0 0 0 1px #ffcced24}
+.ascii-stage canvas{display:block;width:100%;height:100%}
+.ascii-ready .ascii-stage{display:block;animation:bouquet-rise .68s var(--curve) both}
+.ascii-ready .bouquet-art{display:none}
+
 </style>
 </head>
 <body>
@@ -114,7 +121,8 @@ body{margin:0;min-height:100vh;min-height:100svh;min-width:0;background:#351027;
 <p>Mariateresa, mi dispiace. Spero che questo possa farmi perdonare.</p>
 <p class="sign">- Flavio</p>
 <div class="after-letter"><button class="more-flowers" type="button" aria-controls="flowers" aria-expanded="false">Un’ultima cosa <span aria-hidden="true">♡</span></button></div>
-<div class="flowers" id="flowers" hidden tabindex="-1" role="region" aria-label="Mazzo di fiori">
+<div class="flowers" id="flowers" hidden tabindex="-1" role="region" aria-label="Mazzo di fiori rosa">
+<div class="ascii-stage" aria-hidden="true"><canvas></canvas></div>
 <svg class="bouquet-art" viewBox="0 24 330 286" role="img" aria-labelledby="flower-title">
 <title id="flower-title">Mazzo di peonie rosa, malva e avorio con un fiocco</title>
 <defs><radialGradient id="petal-pink" cx=".5" cy=".2" r=".83"><stop stop-color="#fff2f8"/><stop offset=".62" stop-color="#f4a8cc"/><stop offset="1" stop-color="#bc4c89"/></radialGradient><radialGradient id="petal-mauve" cx=".5" cy=".2" r=".83"><stop stop-color="#fde7fd"/><stop offset=".62" stop-color="#ce91c7"/><stop offset="1" stop-color="#8f4e87"/></radialGradient><radialGradient id="petal-cream" cx=".5" cy=".2" r=".83"><stop stop-color="#fffaf1"/><stop offset=".62" stop-color="#fbd0d5"/><stop offset="1" stop-color="#c96f8c"/></radialGradient><radialGradient id="petal-rose" cx=".5" cy=".2" r=".83"><stop stop-color="#ffe5ee"/><stop offset=".62" stop-color="#e77da8"/><stop offset="1" stop-color="#a6346b"/></radialGradient><linearGradient id="wrap" x2="1" y2="1"><stop stop-color="#ffe4ef"/><stop offset=".6" stop-color="#e79cbb"/><stop offset="1" stop-color="#bc5387"/></linearGradient><linearGradient id="leaf" x2="1" y2=".8"><stop stop-color="#c1c9a2"/><stop offset=".55" stop-color="#788c66"/><stop offset="1" stop-color="#465b4d"/></linearGradient><linearGradient id="ribbon" x2=".85" y2="1"><stop stop-color="#f8a7c7"/><stop offset=".52" stop-color="#bd4f82"/><stop offset="1" stop-color="#882955"/></linearGradient><path id="sprig" d="M0 6C-18-8-12-29 0-40 12-29 18-8 0 6Z"/></defs>
@@ -143,12 +151,85 @@ body{margin:0;min-height:100vh;min-height:100svh;min-width:0;background:#351027;
     p.style.cssText='--x:'+((i*37+3)%100)+'%;--w:'+(4+i%7*2)+'px;--t:'+(12+i%7)+'s;--d:'+(-i*.86)+'s;--dx:'+(-100+i%7*28)+'px;--o:'+(.18+i%5*.08);
     cloud.append(p);
   }
+
+  function renderAscii(){
+    const plate=flowers.querySelector('.ascii-stage'), canvas=plate.querySelector('canvas'), svg=flowers.querySelector('.bouquet-art');
+    const ctx=canvas.getContext('2d'); if(!ctx) return;
+    const W=660,H=632,cols=69,rows=47,cellW=9,cellH=12,ox=(W-cols*cellW)/2,oy=21;
+    const source=svg.cloneNode(true); source.setAttribute('xmlns','http://www.w3.org/2000/svg');source.setAttribute('width','660');source.setAttribute('height','572');
+    const url=URL.createObjectURL(new Blob([new XMLSerializer().serializeToString(source)],{type:'image/svg+xml;charset=utf-8'}));
+    const picture=new Image();
+    picture.onerror=()=>URL.revokeObjectURL(url);
+    picture.onload=()=>{
+      URL.revokeObjectURL(url);
+      const thumb=document.createElement('canvas');thumb.width=cols;thumb.height=rows;
+      const sample=thumb.getContext('2d',{willReadFrequently:true});if(!sample) return;
+      sample.drawImage(picture,0,0,cols,rows);
+      const pixels=sample.getImageData(0,0,cols,rows).data, ramp=".,:;+=*ox%#@";
+      const rng=(i,j)=>{const a=Math.sin(i*37.147+j*61.021)*10943.731;return a-Math.floor(a)};
+      const glyphs=[];
+      for(let y=0;y<rows;y++) for(let x=0;x<cols;x++){
+        const pos=(y*cols+x)*4, [r,g,b,a]=pixels.subarray(pos,pos+4); if(a<47)continue;
+        const nn=rng(x,y), lum=(r*.213+g*.715+b*.072)/255;
+        const depth=Math.floor(Math.min(1,Math.max(0,lum*.92+nn*.18-.05))*(ramp.length-1));
+        const floral=y<30;
+        const start=(floral?620+(28-y)*17+Math.abs(x-34)*9:120+(rows-y)*15)+nn*350;
+        glyphs.push({x:ox+x*cellW,y:oy+y*cellH,start,n:nn,chr:ramp[depth],
+          color:'rgb('+Math.min(255,Math.round(r*.89+41))+','+Math.min(252,Math.round(g*.90+27))+','+Math.min(255,Math.round(b*.91+36))+')',alpha:.65+(a/255)*.35});
+      }
+      if(glyphs.length<100) return;
+      flowers.classList.add('ascii-ready');
+      canvas.width=W;canvas.height=H;
+      ctx.textAlign='center';ctx.textBaseline='middle';ctx.font='600 13px ui-monospace, Menlo, monospace';
+      const butterflies=[
+       [' .:+.     .+:. ','.*#%*:. .:*%#*.',' .*%##:=:##%*. ','  .++*:@:*++.  ','     .:@:.     '],
+       ['    +.   .+    ','    *#. .#*    ','    :%#:#%:    ','     .@:@.     ','      :@:      ']
+      ];
+      function butterfly(t){
+        if(t<160||t>4500) return;
+        const f=t/1000;const ascent=Math.min(1,t/980);
+        const x=72+ascent*300+Math.sin(f*2.15)*105, y=373-ascent*313+Math.cos(f*3.1)*28;
+        const shape=butterflies[Math.floor(t/95)%2];
+        ctx.save();ctx.translate(x,y);ctx.rotate(-.16+Math.sin(f*2.4)*.26);ctx.font='600 9px ui-monospace, Menlo, monospace';
+        ctx.globalAlpha=Math.min(1,(t-160)/350,(4500-t)/600);
+        for(let j=0;j<shape.length;j++)for(let i=0;i<shape[j].length;i++){
+          const ch=shape[j][i];if(ch===' ')continue;
+          ctx.fillStyle=j%2===0?'#99e3ff':'#639bff';
+          ctx.fillText(ch,(i-7)*5,(j-2)*7);
+        }
+        ctx.restore();
+      }
+      function paint(t){
+        ctx.clearRect(0,0,W,H);
+        for(const c of glyphs){
+          const elapsed=t-c.start;if(elapsed<0)continue;
+          const p=Math.min(1,elapsed/620), k=1-(1-p)**3;
+          ctx.globalAlpha=k*c.alpha;ctx.fillStyle=c.color;
+          const ch=p<.77?ramp[Math.floor((c.n*320+elapsed/65)%ramp.length)]:c.chr;
+          ctx.fillText(ch,c.x+(1-k)*26*(c.n-.5),c.y-(1-k)*42);
+        }
+        ctx.globalAlpha=1;
+        if(!reduced.matches)butterfly(t);
+      }
+      if(reduced.matches){paint(5200);return;}
+      let zero,last=-50;
+      requestAnimationFrame(function tick(now){
+        if(zero===undefined)zero=now;
+        const t=now-zero;
+        if(t-last>32||t>=4540){paint(t);last=t;}
+        if(t<4540)requestAnimationFrame(tick);
+      });
+    };
+    picture.src=url;
+  }
+
   const gift=document.querySelector('.more-flowers'), flowers=document.querySelector('.flowers');
   gift.addEventListener('click',()=>{
     if(gift.getAttribute('aria-expanded')==='true') return;
     gift.setAttribute('aria-expanded','true');
     flowers.hidden=false;
     gift.hidden=true;
+    try { renderAscii(); } catch (_) { /* The illustrated bouquet remains available. */ }
     flowers.focus({preventScroll:true});
     const edge=flowers.getBoundingClientRect().bottom;
     if(edge>window.innerHeight-16) flowers.scrollIntoView({block:'end',behavior:reduced.matches?'auto':'smooth'});

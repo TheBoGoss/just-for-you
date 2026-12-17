@@ -1,0 +1,128 @@
+<!doctype html>
+<html lang="it">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex,nofollow,noarchive"><meta name="referrer" content="no-referrer">
+<meta name="theme-color" content="#4a1235"><meta property="og:title" content="Posta rosa"><meta property="og:description" content="Un piccolo biglietto da aprire."><title>Posta rosa</title>
+<style>
+:root{color-scheme:light;--rose:#f391b4;--ink:#672342;--curve:cubic-bezier(.16,1,.3,1)}
+*{box-sizing:border-box}
+body{margin:0;min-height:100vh;min-height:100svh;min-width:0;background:#351027;color:white;font:16px system-ui,sans-serif}
+.world{min-height:100vh;min-height:100svh;display:grid;place-items:center;position:relative;isolation:isolate;overflow:hidden;padding:32px 20px;background:radial-gradient(ellipse at 50% 37%,#ae4f7e 0%,#773251 37%,#491333 68%,#2b0c21 100%)}
+.world:before,.world:after{content:"";position:absolute;inset:0;pointer-events:none}
+.world:before{z-index:-1;background:radial-gradient(ellipse at 50% 52%,#ffa8cb88,transparent 58%),linear-gradient(130deg,transparent 17%,#f8c3d328 39%,transparent 54%);animation:light 3.2s ease-out both}
+.world:after{z-index:8;opacity:.18;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='170' height='170'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.83' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Cpath fill='%23fff' filter='url(%23n)' d='M0 0h170v170H0z'/%3E%3C/svg%3E");mix-blend-mode:soft-light}
+@keyframes light{from{opacity:0;transform:scale(1.35)}to{opacity:1;transform:scale(1)}}
+.halo{position:absolute;width:min(83vw,660px);aspect-ratio:1;border:1px solid #ffc5db3d;border-radius:50%;box-shadow:0 0 70px #f4a1bf22,inset 0 0 55px #ffbed522;animation:halo 2.8s var(--curve) both;pointer-events:none}
+.halo:after,.halo:before{content:"";position:absolute;inset:12px;border:1px solid #ffc5db22;border-radius:50%}
+.halo:after{inset:-13px;border-style:dotted}
+@keyframes halo{from{opacity:0;transform:scale(.7)}to{opacity:.85;transform:scale(1)}}
+.petals{position:absolute;inset:0;pointer-events:none;overflow:hidden;z-index:2}
+.petal{position:absolute;top:-12%;left:var(--x);width:var(--w);height:calc(var(--w)*1.45);border-radius:72% 21% 68% 32%;background:linear-gradient(145deg,#ffe2ec,#e773a4 55%,#a43665);box-shadow:inset 1px 1px 2px #ffe4ed88;opacity:0;animation:drift var(--t) linear var(--d) infinite}
+@keyframes drift{0%{opacity:0;transform:translate(0,-5vh) rotate(0)}12%{opacity:var(--o)}85%{opacity:var(--o)}100%{opacity:0;transform:translate(var(--dx),115vh) rotate(355deg)}}
+.scene{position:relative;display:grid;place-items:center;width:min(100%,36rem);min-height:340px;z-index:4;perspective:1200px}
+.parcel{grid-area:1/1;width:100%;display:grid;justify-items:center;animation:arrive 2.25s var(--curve) both;transition:opacity .4s,transform .9s var(--curve)}
+@keyframes arrive{0%{opacity:0;transform:translateY(38px) scale(.80) rotateX(17deg) rotateZ(-8deg);filter:blur(8px)}25%{opacity:1}100%{opacity:1;transform:none;filter:none}}
+.trigger{appearance:none;display:block;position:relative;width:min(91%,30rem);aspect-ratio:1.55;border:0;background:none;color:inherit;padding:0;cursor:pointer;perspective:900px;outline-offset:13px;border-radius:10px;-webkit-tap-highlight-color:transparent}
+.trigger:focus-visible{outline:2px solid #ffe3ef}
+.trigger[aria-expanded=true]{cursor:default}
+.envelope{position:absolute;inset:0;transition:transform .6s var(--curve);filter:drop-shadow(0 27px 25px #220719aa);isolation:isolate}
+@media(hover:hover){.trigger:hover[aria-expanded=false] .envelope{transform:translateY(-7px) rotateZ(-1.3deg)}}
+.trigger:active[aria-expanded=false] .envelope{transform:scale(.98)}
+.back{position:absolute;inset:0;border-radius:7px;background:linear-gradient(154deg,#ffdce9,#e68cb0 58%,#cb5285);box-shadow:inset 0 0 0 1px #ffdfebaa,inset 0 -12px 30px #9f275f3a}
+.liner{position:absolute;inset:4% 2.5% 10%;background:repeating-linear-gradient(45deg,#923c6a 0 1px,transparent 1px 8px),#b75d88;border-radius:7px}
+.slip{position:absolute;z-index:2;inset:8% 9% 12%;border-radius:4px;background:linear-gradient(128deg,#fff5f9,#ffcfe3);border:1px solid #ffe5ef;box-shadow:0 2px 12px #67143a44}
+.slip:after{content:"";position:absolute;inset:7%;border:1px solid #be5b8670;border-radius:3px}
+.pocket,.flap{position:absolute;width:100%;height:100%;inset:0;overflow:visible}
+.pocket{z-index:3;filter:drop-shadow(0 -2px 2px #a6457022)}
+.flap{height:68%;z-index:4;transform-origin:50% 0%;transform-style:preserve-3d;transition:transform .95s cubic-bezier(.3,.02,.28,1) .18s;filter:drop-shadow(0 3px 4px #8f31594a)}
+.flap>svg{width:100%;height:100%;overflow:visible}
+.seal{width:17%;aspect-ratio:1;border-radius:46% 54% 46% 51% / 52% 43% 55% 48%;position:absolute;z-index:5;left:42%;top:51%;display:grid;place-items:center;background:radial-gradient(circle at 34% 25%,#d3608c,#b23267 51%,#8d204f 85%);box-shadow:inset 0 2px 4px #ffd0e17d,inset 0 -3px 5px #70153e8f,0 6px 11px #75204271;transition:opacity .38s,transform .5s var(--curve);color:#ffd2e4}
+.seal svg{width:60%;height:60%;filter:drop-shadow(0 2px 1px #6a1a3d)}
+.shine{position:absolute;z-index:6;inset:0;border-radius:8px;overflow:hidden;pointer-events:none}
+.shine:after{content:"";position:absolute;inset:-28%;background:linear-gradient(108deg,transparent 42%,#fff5fb50 48%,#fff5fb1d 52%,transparent 58%);animation:sweep 2.5s ease-out .65s both}
+@keyframes sweep{from{transform:translateX(-95%)}to{transform:translateX(95%)}}
+.tap{position:absolute;top:calc(100% + 24px);left:calc(50% - 13px);width:26px;height:26px;opacity:0;animation:hint 2s .95s ease-in-out infinite;color:#ffe1ed}
+@keyframes hint{0%,100%{opacity:.38;transform:translateY(2px)}50%{opacity:.94;transform:translateY(-3px)}}
+.note{grid-area:1/1;position:relative;width:min(100%,30rem);z-index:7;color:var(--ink);background:radial-gradient(ellipse at 35% 12%,#fff9fb,#ffe6ef 80%);box-shadow:0 30px 90px #1e071c9c,inset 0 0 55px #e6a3bd33;border:1px solid #ffe9f2;border-radius:4px;padding:clamp(34px,9vw,62px) clamp(27px,7vw,53px);text-align:left}
+.note:before{content:"";position:absolute;pointer-events:none;inset:12px;border:1px solid #b6577d57;border-radius:1px}
+.note[hidden]{display:none}
+.note p{position:relative;margin:0;font:clamp(1.57rem,5.7vw,2.52rem)/1.2 Georgia,'Times New Roman',serif;letter-spacing:-.043em;text-wrap:pretty;overflow-wrap:break-word}
+.note .sign{margin-top:30px;text-align:right;font-size:clamp(1.2rem,4vw,1.65rem);font-style:italic;letter-spacing:-.018em}
+.note:focus{outline:0}
+.is-opening .seal,.is-open .seal{opacity:0;transform:translateY(-9px) scale(.85) rotateZ(9deg)}
+.is-opening .flap,.is-open .flap{transform:rotateX(170deg)}
+.is-opening .tap,.is-open .tap{display:none}
+.is-opening .slip{animation:slip 1.08s var(--curve) .57s both}
+@keyframes slip{0%{transform:none;opacity:1}66%{transform:translateY(-47%) rotate(-1.4deg);opacity:1}100%{transform:translateY(-53%);opacity:0}}
+.is-open .parcel{opacity:0;transform:translateY(85px) scale(.82);pointer-events:none}
+.is-open .note{animation:reveal 1.05s var(--curve) both}
+.is-open .note p{animation:ink .85s ease-out .24s both}
+.is-open .note .sign{animation-delay:.63s}
+@keyframes reveal{from{opacity:0;transform:translateY(30px) scale(.87) rotateX(10deg);filter:blur(4px)}to{opacity:1;transform:none;filter:none}}
+@keyframes ink{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+.burst{position:absolute;top:50%;left:50%;z-index:3;width:var(--w);aspect-ratio:.63;border-radius:80% 30% 73% 33%;background:linear-gradient(135deg,#ffe4ed,#f889b0 58%,#ad3d72);pointer-events:none;animation:burst var(--t) var(--curve) both}
+@keyframes burst{0%{transform:translate(-50%,-50%) scale(.1);opacity:0}18%{opacity:.95}100%{opacity:0;transform:translate(var(--x),var(--y)) rotate(var(--r)) scale(.7)}}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.01ms!important;transition-duration:.01ms!important;animation-delay:0ms!important;transition-delay:0ms!important}.petals,.burst{display:none}.tap{opacity:.9}.halo{opacity:.8}}
+</style>
+</head>
+<body>
+<main class="world">
+<div class="halo" aria-hidden="true"></div>
+<div class="petals" aria-hidden="true"></div>
+<div class="scene">
+<div class="parcel">
+<button class="trigger" type="button" aria-label="Apri la busta" aria-controls="letter" aria-expanded="false">
+<span class="envelope" aria-hidden="true">
+<span class="back"></span><span class="liner"></span><span class="slip"></span>
+<svg class="pocket" viewBox="0 0 480 310" preserveAspectRatio="none">
+<defs><linearGradient id="p" x2="1" y2="1" gradientUnits="objectBoundingBox"><stop stop-color="#f8b1ce"/><stop offset="1" stop-color="#e174a0"/></linearGradient><linearGradient id="f" x1="0" x2=".85" y1="0" y2="1"><stop stop-color="#ffdae8"/><stop offset=".62" stop-color="#f5a1c4"/><stop offset="1" stop-color="#df7aa5"/></linearGradient></defs>
+<path d="M1 22 230 180 479 22v274q0 13-13 13H14q-13 0-13-13Z" fill="url(#p)" stroke="#ffe0ed"/>
+<path d="M5 303 209 148q31-23 60 0l206 155q-4 6-14 6H14q-6 0-9-6Z" fill="url(#f)" stroke="#ffd0e4"/>
+<path d="M24 292h432" stroke="#fff1f7" opacity=".3"/>
+</svg>
+<span class="flap"><svg viewBox="0 0 480 210" preserveAspectRatio="none"><defs><linearGradient id="g" x1="0" x2=".13" y1="0" y2="1"><stop stop-color="#ffe2ed"/><stop offset=".55" stop-color="#f6afca"/><stop offset="1" stop-color="#e18bb0"/></linearGradient></defs><path d="M2 12Q2 1 14 1h452q12 0 12 11L267 191q-25 23-51 1Z" fill="url(#g)" stroke="#ffe5ef"/><path d="M18 10h444" stroke="#fff7fa" opacity=".78"/></svg></span>
+<span class="seal"><svg viewBox="0 0 60 60"><circle cx="30" cy="30" r="26" fill="none" stroke="currentColor" opacity=".65"/><path d="M30 43C15 34 12 27 17 22c4-5 10-4 13 1 4-5 10-6 14-1 5 5 1 12-14 21Z" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linejoin="round"/></svg></span>
+<span class="shine"></span>
+</span>
+<svg class="tap" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="m6 9 6 6 6-6" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></svg>
+</button>
+</div>
+<article class="note" id="letter" tabindex="-1" aria-label="Biglietto" hidden>
+<p>Mariateresa, mi dispiace. Spero che questo possa farmi perdonare.</p>
+<p class="sign">- Flavio</p>
+</article>
+</div>
+</main>
+<script>
+(() => {
+  const b=document.querySelector('.trigger'), scene=document.querySelector('.scene'), paper=document.querySelector('.note'), cloud=document.querySelector('.petals');
+  const reduced=window.matchMedia('(prefers-reduced-motion: reduce)');
+  for(let i=0;i<19;i++){
+    const p=document.createElement('span');p.className='petal';
+    p.style.cssText='--x:'+((i*37+3)%100)+'%;--w:'+(4+i%7*2)+'px;--t:'+(12+i%7)+'s;--d:'+(-i*.86)+'s;--dx:'+(-100+i%7*28)+'px;--o:'+(.18+i%5*.08);
+    cloud.append(p);
+  }
+  b.addEventListener('click',() => {
+    if(b.getAttribute('aria-expanded')==='true') return;
+    b.setAttribute('aria-expanded','true');
+    scene.classList.add('is-opening');
+    const reveal=()=>{
+      paper.hidden=false;
+      scene.classList.replace('is-opening','is-open');
+      b.tabIndex=-1;
+      paper.focus({preventScroll:true});
+      if(!reduced.matches){
+        for(let i=0;i<23;i++){
+          const el=document.createElement('span'), dir=i*2.39996, reach=115+(i*29)%200;
+          el.className='burst';el.setAttribute('aria-hidden','true');
+          el.style.cssText='--x:'+Math.cos(dir)*reach+'px;--y:'+Math.sin(dir)*reach+'px;--r:'+(i*51)+'deg;--w:'+(5+(i*7)%12)+'px;--t:'+(850+i%7*90)+'ms';
+          el.addEventListener('animationend',()=>el.remove(),{once:true});scene.append(el);
+        }
+      }
+    };
+    reduced.matches?reveal():window.setTimeout(reveal,1320);
+  });
+})();
+</script>
+</body></html>
